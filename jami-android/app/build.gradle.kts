@@ -26,6 +26,8 @@ android {
     if (android6) {
         // The tablet uses en-US. This only filters translated UI resources.
         androidResources.localeFilters += providers.gradleProperty("android6Locales").getOrElse("en").split(',')
+        // Let Android place the release and its private files on adopted storage.
+        sourceSets.getByName("release").manifest.srcFile("../../android6/AndroidManifest.xml")
     }
     defaultConfig {
         minSdk = if (android6) 23 else 26
