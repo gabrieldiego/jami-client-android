@@ -23,6 +23,7 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -88,7 +89,11 @@ internal class DaemonNetworkMonitor(
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                ConnectivityManager.CONNECTIVITY_ACTION -> updateConnectivityState()
+                ConnectivityManager.CONNECTIVITY_ACTION -> {
+                    updateConnectivityState()
+                    if (!networkCallbackRegistered && receiverRegistered && isDaemonReady())
+                        hardware.networkInterfaceChanged()
+                }
                 PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED -> {
                     connectivityChecker.run()
                     handler.postDelayed(connectivityChecker, 100)
@@ -105,6 +110,9 @@ internal class DaemonNetworkMonitor(
         })
         receiverRegistered = true
         updateConnectivityState()
+        // The handler overload requires API 26. On older devices the receiver
+        // above already runs on the main thread and observes the active network.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         try {
             context.getSystemService(ConnectivityManager::class.java)?.let {
                 it.registerDefaultNetworkCallback(monitor, handler)
