@@ -59,9 +59,8 @@ class AgentInbox(private val open: (PreviewAgent) -> Unit) : RecyclerView.Adapte
             pad(8, 3)
         }, WRAP_CONTENT)
         section.space(12)
-        section.put(context.icon(R.drawable.inbox_arrow, R.color.inbox_muted).apply {
-            rotation = if (expanded) 90f else 0f
-        }, context.dp(18), context.dp(18))
+        val arrow = if (expanded) R.drawable.baseline_arrow_down_24dp else R.drawable.inbox_arrow
+        section.put(context.icon(arrow, R.color.inbox_muted), context.dp(20), context.dp(20))
         section.action {
             prefs.edit().putBoolean("showAgentSamples", !expanded).apply()
             notifyItemChanged(0)

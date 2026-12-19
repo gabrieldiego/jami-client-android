@@ -14,6 +14,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
+import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
@@ -129,7 +130,10 @@ class AgentPreviewFragment : Fragment() {
 
     private fun LinearLayout.overview() {
         val bar = header()
-        bar.put(context.icon(R.mipmap.ic_launcher), context.dp(44), context.dp(44))
+        bar.put(AppCompatImageView(context).apply {
+            setImageResource(R.drawable.ic_jami)
+            pad(4)
+        }, context.dp(44), context.dp(44))
         bar.space(8)
         bar.put(context.label("Jami  " + getString(R.string.inbox_agents), 23, bold = true).singleLineLabel(),
             0, weight = 1f)
