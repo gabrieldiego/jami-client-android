@@ -61,11 +61,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
+                <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:importantForAccessibility="no"
-                    android:src="@mipmap/ic_launcher" />
+                    android:padding="3dp"
+                    app:srcCompat="@drawable/ic_jami" />
 
                 <TextView
                     android:id="@+id/inbox_title"

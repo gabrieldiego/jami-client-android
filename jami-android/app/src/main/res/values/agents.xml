@@ -25,7 +25,6 @@
     <string name="inbox_test_count">18 of 24 tests</string>
     <string name="inbox_review_done">Code review complete</string>
     <string name="inbox_new_task">New task</string>
-    <string name="inbox_task_prompt">Describe a task</string>
     <string name="inbox_approve_once">Approve once</string>
     <string name="inbox_approved">Preview approved · No update installed</string>
     <string name="inbox_declined">Preview declined · No changes made</string>
@@ -38,12 +37,9 @@
     <string name="inbox_preview_review">Review the latest interface changes.</string>
     <string name="inbox_preview_reviewed">I reviewed the chat layout and call indicator. Both changes look good.</string>
     <string name="inbox_contact_agent">Message %1$s</string>
-    <string name="inbox_preview_tip">Preview only. Your message stays on this screen.</string>
     <string name="inbox_no_agents">No matching agents</string>
     <string name="inbox_preview_reset">Reset preview</string>
     <string name="inbox_preview_history">Preview history</string>
-    <string name="inbox_preview_hide">Hide agents in Chats</string>
-    <string name="inbox_preview_show">Show agents in Chats</string>
     <string name="inbox_preview_new">Preview task</string>
     <string name="inbox_preview_draft">This is a preview. No task was sent.</string>
 </resources>

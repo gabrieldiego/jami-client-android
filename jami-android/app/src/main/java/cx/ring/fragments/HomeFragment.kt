@@ -240,7 +240,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
             mSmartListFragment?.getRecyclerView()?.setPadding(
                     0,
                     appBar.height - DeviceUtils.getStatusBarHeight(requireContext()),
-                    0, inboxNav.height
+                    0, inboxNav.measuredHeight
             )
         }
 
