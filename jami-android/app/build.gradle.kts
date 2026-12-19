@@ -16,6 +16,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+if (android6) apply(from = rootProject.file("gradle/android6.gradle.kts"))
+
 android {
     namespace = "cx.ring"
     compileSdk = 37
