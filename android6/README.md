@@ -2,8 +2,8 @@
 
 This branch targets the Verizon QTASUN2 (Android 6.0.1, API 23, arm64-v8a).
 The opt-in build keeps the upstream target and compile SDK at 37. It uses
-the existing cx.ring package name. A debug build uses the local signing
-key, so keep an account backup before switching to another signing key.
+the existing cx.ring package name. Local builds have a different signing
+key from upstream. Keep an account backup before switching signing keys.
 
 ## Build on Debian 13
 
@@ -26,20 +26,47 @@ git submodule update --init --recursive
 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' \
     'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;4.1.2' 'platform-tools'
 ./build-android6.sh
+./android6/sign-release.sh
 ```
 
 The helper generates SWIG bindings and asks the Gradle wrapper for
-`:app:assembleNoPushDebug`. Look under `jami-android/app/build/outputs/apk/noPush/debug/`.
+`:app:assembleNoPushRelease`. The release uses R8, resource shrinking and
+size-optimized native code. The signing script verifies the signed APK
+at `jami-android/app/build/outputs/apk/noPush/release/jami-android6.apk`.
+On first use it creates a private keystore and password file under
+`${XDG_DATA_HOME:-$HOME/.local/share}/jami-android6/`. Keep both files
+private and backed up together to sign future updates with the same key.
+
+To include more UI languages, run
+`./build-android6.sh :app:assembleNoPushRelease -Pandroid6Locales=en,fr`
+and sign again. For a debuggable APK, explicitly select
+`./build-android6.sh :app:assembleNoPushDebug` and use a separate test device.
 A cold native build can take hours on two cores. For faster checks, run
 `./build-android6.sh :app:processNoPushDebugMainManifest :app:compileNoPushDebugKotlin`.
 These checks alone do not produce a usable APK. Run one build at a time per
 checkout. The daemon caches native dependencies by ABI, shared across build
 types. Use a separate checkout for builds targeting a newer Android baseline.
 
+## Installing on the adopted card
+
+With the tablet connected, run `adb devices -l`, then
+`./android6/install-adopted.sh SERIAL`. The helper verifies the signed
+release, selects the mounted primary adopted volume and installs for the
+owner (user 0). The installer needs room for a temporary APK on internal
+storage. The script removes it and checks that the installed code and data
+paths are on the card. It never formats media or changes global defaults.
+
+Keep the card inserted. Test incoming messages after reboot because the
+card may mount after startup. The daemon uses the app's private directory
+for account data. Its built-in ringtone fallback still refers to the
+original internal path, so check ringtone playback on the adopted volume.
+
 ## Disabled features and compatibility inventory
 
 | Feature | What changes for this build | Follow-up or restoration check |
 |---|---|---|
+| Interface languages | Only English UI resources are included by default. Text and emoji content remain multilingual. | Override `android6Locales` when building for another locale. |
+| Attachment downloads | On API 23, new accounts default to manual downloads, including files with an unknown size. | Confirm a tap still downloads a file and that no file transfers start before the tap. The per-account size slider remains available. |
 | Push providers | The helper selects upstream noPush. No Firebase, Huawei or UnifiedPush delivery. | Check locked-screen delivery and battery use with Jami's background service. Test a provider build before enabling it. |
 | Picture-in-picture | Calls stay in the normal UI on API 23. Phone PiP requires 26, TV PiP requires 24. | Check minimizing and returning to a call. Preserve the feature checks on newer systems. |
 | Message and thread transitions | Skip optional transitions below 26 and draw the final layout directly. | Test opening a thread and returning to the same scroll position. A future fallback can read the system animation scale. |
@@ -113,7 +140,8 @@ serial to `./android6/check-text.sh SERIAL`. The script builds libjamiclient,
 packages the test with its Java dependencies and runs it with dalvikvm on
 the tablet. It removes its temporary file afterward. The test uses synthetic
 data only and checks text and emoji preservation, direction, message ID,
-timestamp and reply metadata. It does not check glyph rendering or delivery.
+timestamp, reply metadata and the manual download rule for attachments.
+It does not check glyph rendering or delivery.
 
 For end-to-end verification after installing the APK, link a test account,
 check delivery and replies in both directions with a consenting contact,
