@@ -18,7 +18,7 @@ package cx.ring.fragments
 
 import android.Manifest
 import android.animation.LayoutTransition
-import android.animation.ValueAnimator
+import cx.ring.compat.messageAnimationsEnabled
 import android.app.Activity
 import android.content.*
 import android.content.pm.PackageManager
@@ -290,7 +290,7 @@ class ConversationFragment : BaseSupportFragment<ConversationPresenter, Conversa
         val page = binding?.root ?: return
         cancelThreadScreenTransition(showPage = false)
         if (page.isInvisible) pendingThreadSlide = forward
-        if (!page.isLaidOut || !page.isShown || !ValueAnimator.areAnimatorsEnabled()) {
+        if (!page.isLaidOut || !page.isShown || !messageAnimationsEnabled()) {
             change()
             return
         }
@@ -324,7 +324,7 @@ class ConversationFragment : BaseSupportFragment<ConversationPresenter, Conversa
         page.doOnPreDraw {
             if (binding?.root !== page || generation != threadScreenGeneration) return@doOnPreDraw
             page.isVisible = true
-            if (forward != null && ValueAnimator.areAnimatorsEnabled())
+            if (forward != null && messageAnimationsEnabled())
                 page.startAnimation(createThreadSlide(page, forward, enter = true))
             onShown?.invoke()
         }

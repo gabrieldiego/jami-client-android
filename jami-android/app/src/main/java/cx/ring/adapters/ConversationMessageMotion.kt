@@ -3,6 +3,7 @@ package cx.ring.adapters
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import cx.ring.compat.messageAnimationsEnabled
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -42,7 +43,7 @@ internal class ConversationMessageMotion(private val adapter: ConversationAdapte
 
     fun captureAnchor(list: RecyclerView, position: Int): Anchor? {
         if (list.adapter !== adapter || position == RecyclerView.NO_POSITION ||
-            !ValueAnimator.areAnimatorsEnabled()
+            !messageAnimationsEnabled()
         ) return null
         val row = list.findViewHolderForAdapterPosition(position)?.itemView ?: return null
         val message = adapter.getMessageFromPosition(position) ?: return null
@@ -51,7 +52,7 @@ internal class ConversationMessageMotion(private val adapter: ConversationAdapte
     }
 
     fun animateAfterLayout(list: RecyclerView, messages: List<Interaction>, anchor: Anchor?) {
-        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (!messageAnimationsEnabled()) return
         val root = adapter.threadRootId
         val batch = pending
         if (batch?.list === list && batch.root == root) {
@@ -65,7 +66,7 @@ internal class ConversationMessageMotion(private val adapter: ConversationAdapte
             if (pending !== next) return@doOnNextLayout
             pending = null
             if (list.adapter === adapter && adapter.threadRootId == root && list.isShown &&
-                ValueAnimator.areAnimatorsEnabled()
+                messageAnimationsEnabled()
             ) animate(next)
             if (animator == null) retainHistory(null)
         }
