@@ -3,6 +3,9 @@
     <!-- Main Day/Night base theme -->
     <style name="AppThemeBase" parent="@style/Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="colorSurface">@color/background</item>
+        <item name="colorSurfaceContainer">@color/inbox_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/conversation_secondary_background</item>
+        <item name="colorOnSurfaceVariant">@color/textColorSecondary</item>
         <item name="colorOnSurface">@color/colorOnSurface</item>
 
         <!-- most of the icons color-->

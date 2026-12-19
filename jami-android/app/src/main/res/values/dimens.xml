@@ -116,7 +116,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <dimen name="conversation_message_input_radius">24dp</dimen>
     <dimen name="conversation_avatar_size">32dp</dimen>
     <dimen name="conversation_avatar_size_small">16dp</dimen>
-    <dimen name="conversation_message_radius">20dp</dimen>
+    <dimen name="conversation_message_radius">16dp</dimen>
     <dimen name="conversation_message_minor_radius">3dp</dimen>
     <dimen name="conversation_timestamp_textsize">12sp</dimen>
     <dimen name="conversation_status_icon_size">14dp</dimen>
@@ -154,7 +154,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     <dimen name="custom_message_bubble_info_text_size">12sp</dimen>
     <dimen name="custom_message_bubble_info_left_padding">8dp</dimen>
     <dimen name="custom_message_bubble_edited_drawable_padding">2dp</dimen>
-    <dimen name="custom_message_bubble_default_text_size">14sp</dimen>
+    <dimen name="custom_message_bubble_default_text_size">16sp</dimen>
     <dimen name="custom_message_bubble_emoji_only_text_size">32sp</dimen>
 
     <!--  Account List  -->
