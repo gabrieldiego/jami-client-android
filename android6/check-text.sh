@@ -41,4 +41,5 @@ touch "$tmp/pushed"
 adb -s "$device" push "$tmp/check.jar" "$remote"
 # Old devices may not propagate remote exit codes. Require the success line.
 adb -s "$device" shell "dalvikvm -cp '$remote' TextCheck" | tee "$tmp/result"
-grep -q '^PASS:' "$tmp/result"
+grep -q '^PASS: outgoing' "$tmp/result"
+grep -q '^PASS: manual downloads' "$tmp/result"
