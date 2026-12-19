@@ -291,7 +291,9 @@ if (buildHuawei) {
 }
 
 // Make sure the native build runs before the Kotlin/Java build
-afterEvaluate {
+// The ARM64 helper generates JNI sources up front. Let AGP schedule the
+// selected native variant when packaging, and allow standalone UI checks.
+if (!android6) afterEvaluate {
     val cmakeTasks = tasks.matching { it.name.startsWith("buildCMake") }
     tasks.withType<KotlinCompile>().configureEach { dependsOn(cmakeTasks) }
 }
