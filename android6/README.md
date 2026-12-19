@@ -94,3 +94,12 @@ adb shell 'rm /data/local/tmp/jami-audio-check'
 Expected result is a successful start and a positive callback count.
 This checks only the playback transport. It cannot validate Jami's full
 audio pipeline, call signaling or contact synchronization.
+
+### Native interface discovery
+
+Android 6 lacks libc getifaddrs. The opt-in build supplies a private
+IPv4-only implementation for dependency builds. OpenDHT uses it to choose
+a multicast interface. DHTnet and pupnp use it to match addresses to
+interfaces. IPv6 interface discovery through this fallback is unavailable.
+Revisit it for IPv6-only networks. Check reconnection and local discovery
+again after changes to the daemon's contrib makefile.

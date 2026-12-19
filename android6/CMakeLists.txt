@@ -20,6 +20,9 @@ if(JAMI_AUDIO_CHECK)
 endif()
 
 set(daemon "${CMAKE_CURRENT_SOURCE_DIR}/../daemon")
+# The daemon runs its contrib makefile during configuration. Pass the
+# legacy network header to both the C and C++ dependency builds.
+set(ENV{EXTRA_CPPFLAGS} "-I${CMAKE_CURRENT_SOURCE_DIR}/net $ENV{EXTRA_CPPFLAGS}")
 add_subdirectory("${daemon}" daemon)
 # JNI includes aaudiolayer.h too, so it must see exactly the same types.
 target_link_libraries(jami-core-jni aaudio)
