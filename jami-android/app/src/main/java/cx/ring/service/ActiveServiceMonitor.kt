@@ -38,6 +38,12 @@ object ActiveServiceMonitor {
     }
 
     fun onServiceStopped() {
-        countSubject.onNext(count.updateAndGet { if (it > 0) it - 1 else 0 })
+        // AtomicInteger.updateAndGet requires API 24.
+        var remaining: Int
+        do {
+            val current = count.get()
+            remaining = if (current > 0) current - 1 else 0
+        } while (!count.compareAndSet(current, remaining))
+        countSubject.onNext(remaining)
     }
 }

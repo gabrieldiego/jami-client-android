@@ -239,7 +239,13 @@ abstract class JamiApplication : Application() {
             .schedule(JobInfo.Builder(JamiJobService.JOB_ID, ComponentName(this, JamiJobService::class.java))
                 .setPersisted(true)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPeriodic(JamiJobService.JOB_INTERVAL, JamiJobService.JOB_FLEX)
+                .apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        setPeriodic(JamiJobService.JOB_INTERVAL, JamiJobService.JOB_FLEX)
+                    } else {
+                        setPeriodic(JamiJobService.JOB_INTERVAL)
+                    }
+                }
                 .build())
     }
 
