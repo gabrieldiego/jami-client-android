@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
+val android6 = providers.gradleProperty("android6").orNull == "true"
 val buildFirebase = project.hasProperty("buildFirebase") || gradle.startParameter.taskRequests.toString().contains("Firebase")
 val buildHuawei = project.hasProperty("buildHuawei") || gradle.startParameter.taskRequests.toString().contains("Huawei")
 
@@ -21,7 +22,7 @@ android {
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
     defaultConfig {
-        minSdk = 26
+        minSdk = if (android6) 23 else 26
         targetSdk = 37
         versionCode = 509
         versionName = "20261218-01"
@@ -88,6 +89,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = android6
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -159,6 +161,8 @@ configurations {
 }
 
 dependencies {
+    // java.time and java.nio.file are used both in the UI and the backup code.
+    if (android6) coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     implementation(project(":libjamiclient"))
     implementation(libs.kotlin.stdlib)
     implementation(libs.androidx.core.ktx)

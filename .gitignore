@@ -12,3 +12,4 @@ jami-android/captures/
 .vscode/settings.json
 /jami-android/gradle/gradle-daemon-jvm.properties
 /build/
+/.tools/
