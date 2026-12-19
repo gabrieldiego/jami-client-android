@@ -167,7 +167,7 @@ class SharedPreferencesServiceImpl(private val context: Context, accountService:
         get() = videoPreferences.getBoolean(PREF_HW_ENCODING, true)
 
     override var darkMode: Boolean
-        get() = themePreferences.getBoolean(PREF_DARK_MODE, false)
+        get() = themePreferences.getBoolean(PREF_DARK_MODE, true)
         set(enabled) {
             themePreferences.edit().putBoolean(PREF_DARK_MODE, enabled).apply()
             applyDarkMode(enabled)

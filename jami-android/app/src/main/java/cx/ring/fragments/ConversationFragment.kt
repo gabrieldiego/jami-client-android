@@ -2015,6 +2015,7 @@ class ConversationFragment : BaseSupportFragment<ConversationPresenter, Conversa
             errorMsgPane.visibility = View.VISIBLE
             errorMsgPane.setOnClickListener(null)
             errorMsgPane.setText(R.string.error_account_offline)
+            btnAudioRecord.isEnabled = false
             for (idx in 0 until btnContainer.childCount) {
                 btnContainer.getChildAt(idx).isEnabled = false
             }
