@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build only the ARM64 client without vendor push services.
+# Default to the shrunk ARM64 release without vendor push services.
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$PWD
@@ -15,6 +15,6 @@ if [[ ! -f daemon/bin/jni/make-swig.sh ]]; then
 fi
 (cd daemon/bin/jni && PACKAGEDIR="$root/jami-android/libjamiclient/src/main/java" ./make-swig.sh)
 cd jami-android
-if [[ $# == 0 ]]; then set -- :app:assembleNoPushDebug; fi
+if [[ $# == 0 ]]; then set -- :app:assembleNoPushRelease; fi
 exec ./gradlew --max-workers=2 -Pandroid6=true -Parchs=arm64-v8a \
     '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8' "$@"

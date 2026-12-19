@@ -23,6 +23,10 @@ android {
     compileSdk = 37
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
+    if (android6) {
+        // The tablet uses en-US. This only filters translated UI resources.
+        androidResources.localeFilters += providers.gradleProperty("android6Locales").getOrElse("en").split(',')
+    }
     defaultConfig {
         minSdk = if (android6) 23 else 26
         targetSdk = 37

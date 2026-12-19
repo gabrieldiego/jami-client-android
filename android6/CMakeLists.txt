@@ -28,6 +28,16 @@ add_subdirectory("${daemon}" daemon)
 # JNI includes aaudiolayer.h too, so it must see exactly the same types.
 target_link_libraries(jami-core-jni aaudio)
 
+# Keep the release small on the tablet. Retain JNI exports and leave the
+# debug build unchanged for diagnostics.
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    foreach(target jami-core jami-core-jni oboe)
+        target_compile_options(${target} PRIVATE -Oz)
+    endforeach()
+    target_link_options(jami-core-jni PRIVATE
+        -Wl,--gc-sections -Wl,--icf=safe -Wl,--exclude-libs,ALL)
+endif()
+
 # The three optional platform setter lookups must never receive an Oboe
 # builder, even when running this APK on newer Android. Bind them directly
 # in a build-directory copy. Fail explicitly if the upstream interface moves.
