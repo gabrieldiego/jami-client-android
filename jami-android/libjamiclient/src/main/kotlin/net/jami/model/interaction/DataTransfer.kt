@@ -166,7 +166,8 @@ class DataTransfer : Interaction {
             transferStatus != TransferStatus.FILE_REMOVED)
 
     fun canAutoAccept(maxSize: Int): Boolean {
-        return maxSize == UNLIMITED_SIZE || totalSize <= maxSize
+        // "Never" also covers empty files and transfers with unknown size.
+        return maxSize > 0 && (maxSize == UNLIMITED_SIZE || totalSize <= maxSize)
     }
 
     val publicPath: File?

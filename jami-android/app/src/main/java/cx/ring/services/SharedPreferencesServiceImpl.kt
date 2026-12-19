@@ -178,8 +178,9 @@ class SharedPreferencesServiceImpl(private val context: Context, accountService:
     }
 
     override fun getMaxFileAutoAccept(accountId: String): Int {
+        val defaultMiB = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) 0 else 30
         return getAccountPreferences(context, accountId)
-            .getInt(PREF_ACCEPT_IN_MAX_SIZE, 30) * 1024 * 1024
+            .getInt(PREF_ACCEPT_IN_MAX_SIZE, defaultMiB) * 1024 * 1024
     }
 
     private fun applyDarkMode(enabled: Boolean) {

@@ -1,0 +1,4 @@
+<resources>
+    <!-- On Marshmallow, wait for an explicit download request. -->
+    <integer name="default_auto_accept_mib">0</integer>
+</resources>

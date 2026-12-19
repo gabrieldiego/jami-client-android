@@ -1,0 +1,3 @@
+<resources>
+    <integer name="default_auto_accept_mib">32</integer>
+</resources>
