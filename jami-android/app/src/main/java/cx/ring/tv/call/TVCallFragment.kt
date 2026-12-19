@@ -572,6 +572,7 @@ class TVCallFragment : BaseSupportFragment<CallPresenter, CallView>(), CallView 
     }
 
     override fun enterPipMode(accountId: String, callId: String?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         val context = requireContext()
         if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
             return

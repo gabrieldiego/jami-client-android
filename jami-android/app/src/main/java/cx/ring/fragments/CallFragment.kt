@@ -571,6 +571,7 @@ class CallFragment : BaseSupportFragment<CallPresenter, CallView>(), CallView,
 
     //todo: enable pip when only our video is displayed
     override fun enterPipMode(accountId: String, callId: String?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val context = requireContext()
         if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE))
             return
