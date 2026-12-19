@@ -25,16 +25,13 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.icu.text.MeasureFormat
-import android.icu.text.MeasureFormat.FormatWidth
-import android.icu.util.Measure
-import android.icu.util.MeasureUnit
 import android.location.Location
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.text.format.DateUtils
+import cx.ring.compat.formatDuration
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -152,8 +149,8 @@ class LocationSharingFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding?.let { binding ->
-            binding.locationShareTime1h.text = formatDuration(DateUtils.HOUR_IN_MILLIS, FormatWidth.WIDE)
-            binding.locationShareTime10m.text = formatDuration(10 * DateUtils.MINUTE_IN_MILLIS, FormatWidth.WIDE)
+            binding.locationShareTime1h.text = formatDuration(DateUtils.HOUR_IN_MILLIS, wide = true)
+            binding.locationShareTime10m.text = formatDuration(10 * DateUtils.MINUTE_IN_MILLIS, wide = true)
             binding.infoBtn.setOnClickListener { v: View ->
                 val padding = v.resources.getDimensionPixelSize(R.dimen.padding_large)
                 val textView = TextView(v.context)
@@ -498,7 +495,7 @@ class LocationSharingFragment : Fragment() {
                     binding.locationShareTimeRemaining.visibility = View.VISIBLE
                     if (mCountdownDisposable == null || mCountdownDisposable!!.isDisposed) {
                         mServiceDisposableBag.add(service.getContactSharingExpiration(mPath)
-                            .subscribe { l -> binding.locationShareTimeRemaining.text = formatDuration(l, FormatWidth.SHORT) }
+                            .subscribe { l -> binding.locationShareTimeRemaining.text = formatDuration(l, wide = false) }
                             .apply { mCountdownDisposable = this })
                     }
                 }
@@ -558,22 +555,5 @@ class LocationSharingFragment : Fragment() {
             return fragment
         }
 
-        private fun formatDuration(millis: Long, width: FormatWidth): CharSequence {
-            val formatter = MeasureFormat.getInstance(Locale.getDefault(), width)
-            return when {
-                millis >= DateUtils.HOUR_IN_MILLIS -> {
-                    val hours = ((millis + DateUtils.HOUR_IN_MILLIS / 2) / DateUtils.HOUR_IN_MILLIS).toInt()
-                    formatter.format(Measure(hours, MeasureUnit.HOUR))
-                }
-                millis >= DateUtils.MINUTE_IN_MILLIS -> {
-                    val minutes = ((millis + DateUtils.MINUTE_IN_MILLIS / 2) / DateUtils.MINUTE_IN_MILLIS).toInt()
-                    formatter.format(Measure(minutes, MeasureUnit.MINUTE))
-                }
-                else -> {
-                    val seconds = ((millis + DateUtils.SECOND_IN_MILLIS / 2) / DateUtils.SECOND_IN_MILLIS).toInt()
-                    formatter.format(Measure(seconds, MeasureUnit.SECOND))
-                }
-            }
-        }
     }
 }

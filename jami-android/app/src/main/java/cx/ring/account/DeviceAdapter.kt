@@ -17,6 +17,7 @@
 package cx.ring.account
 
 import android.content.Context
+import androidx.core.os.ConfigurationCompat
 import android.widget.BaseAdapter
 import android.view.ViewGroup
 import android.view.LayoutInflater
@@ -41,7 +42,7 @@ class DeviceAdapter(
     private val mDevices = ArrayList<AccountDevice>()
     private var mCurrentDeviceId: String? = null
     private val dateFormatter by lazy {
-        Formatter(StringBuilder(48), mContext.resources.configuration.locales[0])
+        Formatter(StringBuilder(48), ConfigurationCompat.getLocales(mContext.resources.configuration)[0])
     }
 
     fun setData(devices: Map<String, AccountDevice>?, currentDeviceId: String?) {
