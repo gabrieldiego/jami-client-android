@@ -97,7 +97,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            path = file("../../daemon/CMakeLists.txt")
+            path = if (android6) file("../../android6/CMakeLists.txt") else file("../../daemon/CMakeLists.txt")
             version = "4.1.2"
         }
     }
