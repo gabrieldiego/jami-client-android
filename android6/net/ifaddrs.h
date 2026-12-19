@@ -30,7 +30,8 @@ static inline int getifaddrs(struct ifaddrs** out)
     *out = NULL;
     int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     if (fd < 0) return -1;
-    struct ifconf config = {};
+    struct ifconf config;
+    memset(&config, 0, sizeof(config));
     struct ifreq* requests = NULL;
     struct jami_ipv4_interface* rows = NULL;
     int count = 0;
