@@ -39,9 +39,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.widget.addTextChangedListener
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.recyclerview.widget.RecyclerView
+import cx.ring.agents.InboxTab
+import cx.ring.agents.PreviewAgent
 import androidx.transition.AutoTransition
 import androidx.transition.ChangeBounds
 import androidx.transition.Fade
@@ -88,6 +87,7 @@ import net.jami.services.NotificationService
 class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
 
     private var mBinding: FragHomeBinding? = null
+    private var callsMode = false
     private var mSmartListFragment: SmartListFragment? = null
     private val mDisposable = CompositeDisposable()
     private var searchDisposable: Disposable? = null
@@ -116,7 +116,8 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         override fun handleOnBackPressed() {
             // Home stays started behind the conversation pane and settings.
             if (!isVisible || parentFragmentManager.backStackEntryCount > 0 ||
-                parentFragmentManager.findFragmentByTag(ConversationFragment.TAG) != null) {
+                parentFragmentManager.findFragmentByTag(ConversationFragment.TAG) != null ||
+                parentFragmentManager.findFragmentById(R.id.conversation) is cx.ring.agents.AgentPreviewFragment) {
                 isEnabled = false
                 try {
                     requireActivity().onBackPressedDispatcher.onBackPressed()
@@ -163,6 +164,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean("callsMode", callsMode)
         outState.putString(STATE_CONVERSATION_FILTER, checkNotNull(conversationFilter.value).name)
         (conversationFilter.value as? ConversationFilter.ContactList)?.let {
             outState.putString(STATE_LIST_FILTER, it.listName)
@@ -235,7 +237,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
             mSmartListFragment?.getRecyclerView()?.setPadding(
                     0,
                     appBar.height - DeviceUtils.getStatusBarHeight(requireContext()),
-                    0, 0
+                    0, inboxNav.height
             )
         }
 
@@ -281,8 +283,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
             }
 
             if (newState === TransitionState.HIDDEN) { // Hidden
-                // Hide floating button to avoid weird animation
-                newSwarmFab.isVisible = true
+                inboxNav.isVisible = true
                 pendingSearchQuery = null
 
                 searchDisposable?.dispose()
@@ -293,13 +294,17 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
                 searchView.toolbar.navigationIcon = AppCompatResources.getDrawable(
                     requireContext(), R.drawable.baseline_arrow_back_24
                 )
-                newSwarmFab.isVisible = false
+                inboxNav.isVisible = false
                 startSearch()
             }
         }
 
-        // Setup floating button.
-        newSwarmFab.setOnClickListener { expandSearchActionView() }
+        inboxNav.navigate = ::navigate
+        inboxCompose.setOnClickListener { expandSearchActionView() }
+        conversationFilterBar.root.isVisible = false
+        inboxFilters.setOnClickListener {
+            conversationFilterBar.root.isVisible = !conversationFilterBar.root.isVisible
+        }
 
         // Setup donation card
         donationCard.donationCard.visibility = View.GONE
@@ -338,9 +343,44 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         mBinding = this
     }.root
 
-    private fun selectConversationFilter(filter: ConversationFilter) {
+    fun navigate(tab: InboxTab) {
+        val host = activity as? HomeActivity ?: return
+        when (tab) {
+            InboxTab.AGENTS -> host.showAgentPreview(null)
+            InboxTab.SETTINGS -> host.goToAdvancedSettings()
+            else -> {
+                host.closeAgentPreview()
+                val filter = if (tab == InboxTab.CHATS) ConversationFilter.All else ConversationFilter.Contacts
+                selectConversationFilter(filter, tab == InboxTab.CALLS)
+                mBinding?.appBar?.setExpanded(true)
+            }
+        }
+    }
+
+    fun highlightPreview(agent: PreviewAgent?, overview: Boolean) {
+        mSmartListFragment?.agents?.selected = agent
+        mBinding?.inboxNav?.select(when {
+            overview -> InboxTab.AGENTS
+            callsMode -> InboxTab.CALLS
+            conversationFilter.value == ConversationFilter.Contacts -> InboxTab.CONTACTS
+            else -> InboxTab.CHATS
+        })
+    }
+
+    private fun selectConversationFilter(filter: ConversationFilter, forCall: Boolean = false) {
+        callsMode = forCall
+        mSmartListFragment?.chooseCall = forCall
+        mBinding?.inboxTitle?.apply {
+            text = when {
+                forCall -> getString(R.string.inbox_call_prompt)
+                filter == ConversationFilter.Contacts -> getString(R.string.inbox_contacts)
+                else -> "Jami"
+            }
+            textSize = if (forCall) 15f else 24f
+        }
         filterBackPressedCallback.isEnabled = filter != ConversationFilter.All
         conversationFilter.onNext(filter)
+        highlightPreview(null, false)
         filterChips?.select(filter)
         mSmartListFragment?.setConversationFilter(filter)
         mSmartListFragment?.scrollToTop()
@@ -452,7 +492,8 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         binding.searchBar.isVisible = false
         binding.invitationCard.invitationSummary.isVisible = false
         binding.fragmentContainer.isVisible = false
-        binding.newSwarmFab.isVisible = false
+        binding.inboxHeader.isVisible = false
+        binding.inboxNav.isVisible = false
         binding.conversationFilterBar.filterAll.isVisible = !pendingFeeds
         binding.conversationFilterBar.filterContacts.isVisible = !pendingFeeds
         binding.conversationFilterBar.filterGroups.isVisible = !pendingFeeds
@@ -509,7 +550,8 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         binding.donationCard.donationCard.isVisible = presenter.donationCardIsVisible
         binding.searchBar.isVisible = true
         binding.invitationCard.invitationSummary.isVisible = true
-        binding.newSwarmFab.isVisible = true
+        binding.inboxHeader.isVisible = true
+        binding.inboxNav.isVisible = true
         binding.fragmentContainer.isVisible = true
         binding.conversationFilterBar.filterAll.isVisible = true
         binding.conversationFilterBar.filterContacts.isVisible = true
@@ -522,19 +564,6 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
 
         // Disable back press.
         conversationBackPressedCallback.isEnabled = false
-    }
-
-    // Will hide the floating button when scrolling down and show it when scrolling up.
-    private val fabScrollListener = object : RecyclerView.OnScrollListener() {
-        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-            val canScrollUp = recyclerView.canScrollVertically(-1)
-            val isExtended = mBinding!!.newSwarmFab.isExtended
-            if (dy > 0 && isExtended) { // Going down
-                mBinding!!.newSwarmFab.shrink()
-            } else if ((dy < 0 || !canScrollUp) && !isExtended) { // Going up
-                mBinding!!.newSwarmFab.extend()
-            }
-        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -558,7 +587,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         }
 
         mSmartListFragment = mBinding!!.fragmentContainer.getFragment()
-        mSmartListFragment?.setConversationFilter(checkNotNull(conversationFilter.value))
+        selectConversationFilter(checkNotNull(conversationFilter.value), savedInstanceState?.getBoolean("callsMode") == true)
         childFragmentManager.setFragmentResultListener(ContactPickerFragment.RESULT_LIST_CONTACTS, viewLifecycleOwner) { _, result ->
             val accountId = checkNotNull(result.getString(ContactPickerFragment.RESULT_ACCOUNT))
             val listName = checkNotNull(result.getString(ContactPickerFragment.RESULT_LIST_NAME))
@@ -575,19 +604,6 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         }
 
         disableAppBarScroll()
-
-        // Subscribe on fragmentContainer to add scroll listener on the recycler view.
-        mSmartListFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) {
-            it.lifecycle.addObserver(object : DefaultLifecycleObserver {
-                override fun onCreate(owner: LifecycleOwner) {
-                    mSmartListFragment?.getRecyclerView()?.addOnScrollListener(fabScrollListener)
-                }
-
-                override fun onDestroy(owner: LifecycleOwner) {
-                    mSmartListFragment?.getRecyclerView()?.removeOnScrollListener(fabScrollListener)
-                }
-            })
-        }
     }
 
     override fun onDestroyView() {

@@ -21,6 +21,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
+    android:background="@color/inbox_surface"
     tools:context=".client.HomeActivity">
 
     <!-- Smartlist to display swarms -->
@@ -47,18 +48,66 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
             android:id="@+id/app_bar_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/background_appbar_gradient"
+            android:background="@color/inbox_surface"
             android:orientation="vertical"
             app:layout_scrollFlags="scroll|enterAlways|snap|exitUntilCollapsed">
 
-            <!-- Search bar to search for a swarm or for new contacts -->
+            <LinearLayout
+                android:id="@+id/inbox_header"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:importantForAccessibility="no"
+                    android:src="@mipmap/ic_launcher" />
+
+                <TextView
+                    android:id="@+id/inbox_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:text="Jami"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/inbox_filters"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/inbox_filter"
+                    android:background="?selectableItemBackgroundBorderless"
+                    app:srcCompat="@drawable/inbox_filters"
+                    app:tint="@color/icon_color" />
+
+                <ImageButton
+                    android:id="@+id/inbox_compose"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/start_conversation"
+                    android:background="?selectableItemBackgroundBorderless"
+                    app:srcCompat="@drawable/inbox_compose"
+                    app:tint="@color/colorOnSurface" />
+            </LinearLayout>
+
+            <!-- Keep the account picker and original menu on the search bar. -->
             <com.google.android.material.search.SearchBar
                 android:id="@+id/search_bar"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/padding_small"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginTop="0dp"
+                android:layout_marginBottom="6dp"
                 android:backgroundTint="@color/searchbar_color"
-                android:hint="@string/searchbar_hint"
+                android:hint="@string/inbox_search"
                 app:autoShowKeyboard="true"
                 app:navigationContentDescription="@string/searchbar_navigation_account"
                 app:navigationIcon="@android:color/transparent" />
@@ -86,6 +135,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         </LinearLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
+
+    <cx.ring.agents.InboxNavigation
+        android:id="@+id/inbox_nav"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom"
+        android:elevation="4dp" />
 
     <!-- Search view to display search results -->
     <com.google.android.material.search.SearchView
@@ -170,21 +226,5 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
         </LinearLayout>
 
     </com.google.android.material.search.SearchView>
-
-    <!-- Floating button to start a new conversation -->
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        style="?attr/extendedFloatingActionButtonSmallStyle"
-        android:id="@+id/new_swarm_fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="8dp"
-        android:backgroundTint="@color/fab_background_color"
-        android:outlineProvider="none"
-        android:text="@string/start_conversation"
-        app:icon="@drawable/baseline_chat_24"
-        app:layout_anchorGravity="bottom|center_horizontal"
-        app:pressedTranslationZ="12dp"
-        app:materialThemeOverlay="@style/ThemeOverlay.Material3Expressive.FloatingActionButton.Primary" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

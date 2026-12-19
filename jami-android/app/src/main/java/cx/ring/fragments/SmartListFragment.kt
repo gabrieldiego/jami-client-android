@@ -25,6 +25,8 @@ import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.ConcatAdapter
+import cx.ring.agents.AgentInbox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import cx.ring.R
 import cx.ring.adapters.SmartListAdapter
@@ -54,6 +56,8 @@ import androidx.core.net.toUri
 @AndroidEntryPoint
 class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>(),
     SmartListListeners, ConversationActionCallback, SmartListView {
+    val agents = AgentInbox { agent -> (activity as? HomeActivity)?.showAgentPreview(agent) }
+    var chooseCall = false
     private var mSmartListAdapter: SmartListAdapter? = null
     private var binding: FragSmartlistBinding? = null
     private var detailsTargetPath: ConversationPath? = null
@@ -82,6 +86,7 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         FragSmartlistBinding.inflate(inflater, container, false).apply {
+            confsList.adapter = ConcatAdapter(agents)
             (confsList.itemAnimator as? DefaultItemAnimator)?.supportsChangeAnimations = false
             binding = this
         }.root
@@ -89,10 +94,13 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     fun getRecyclerView(): RecyclerView? = binding?.confsList
 
     fun setConversationFilter(filter: ConversationFilter) {
+        agents.showAgents = filter == ConversationFilter.All
         presenter.setConversationFilter(filter)
     }
 
     override fun onDestroyView() {
+        binding?.confsList?.adapter = null
+        mSmartListAdapter = null
         super.onDestroyView()
         binding = null
     }
@@ -127,7 +135,7 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     }
 
     override fun displayNoConversationMessage() {
-        binding?.placeholder?.visibility = View.VISIBLE
+        binding?.placeholder?.visibility = if (agents.showAgents) View.GONE else View.VISIBLE
     }
 
     override fun hideNoConversationMessage() {
@@ -168,7 +176,7 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     }
 
     override fun hideList() {
-        binding!!.confsList.visibility = View.GONE
+        binding!!.confsList.visibility = if (agents.showAgents) View.VISIBLE else View.GONE
         mSmartListAdapter?.update(ConversationFacade.ConversationList())
     }
 
@@ -178,11 +186,12 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
         parentDisposable: CompositeDisposable
     ) {
         binding?.apply {
-            if (confsList.adapter == null) {
-                confsList.adapter = SmartListAdapter(
+            if (mSmartListAdapter == null) {
+                val chats = SmartListAdapter(
                         conversations, this@SmartListFragment, conversationFacade, parentDisposable
                 ).apply { mSmartListAdapter = this }
 
+                (confsList.adapter as ConcatAdapter).addAdapter(chats)
                 confsList.setHasFixedSize(true)
             } else {
                 mSmartListAdapter?.update(conversations)
@@ -211,7 +220,17 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     }
 
     override fun onItemClick(item: Conversation) {
-        goToConversation(item.accountId, item.uri)
+        if (chooseCall && ConversationFilter.Contacts.matches(item)) {
+            val contact = item.contact ?: return
+            val choices = arrayOf(getString(R.string.ab_action_audio_call), getString(R.string.ab_action_video_call))
+            MaterialAlertDialogBuilder(requireContext()).setItems(choices) { _, which ->
+                startActivity(Intent(Intent.ACTION_CALL)
+                    .setClass(requireContext(), CallActivity::class.java)
+                    .putExtras(ConversationPath.toBundle(item.accountId, item.uri))
+                    .putExtra(CallFragment.KEY_HAS_VIDEO, which == 1)
+                    .putExtra(Intent.EXTRA_PHONE_NUMBER, contact.uri.uri))
+            }.show()
+        } else goToConversation(item.accountId, item.uri)
     }
 
     override fun onItemLongClick(item: Conversation) {
