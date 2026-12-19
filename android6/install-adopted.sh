@@ -15,6 +15,7 @@ fi
 apk=jami-android/app/build/outputs/apk/noPush/release/jami-android6.apk
 if [[ -d .tools/jdk ]]; then export JAVA_HOME="$PWD/.tools/jdk"; fi
 if [[ -d .tools/sdk ]]; then export ANDROID_HOME="$PWD/.tools/sdk"; fi
+export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$PATH"
 "${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/37.0.0/apksigner" verify --min-sdk-version 23 "$apk"
 size=$(stat -c %s "$apk")
 # On Android 6 only the session API understands --force-uuid. Legacy ADB
