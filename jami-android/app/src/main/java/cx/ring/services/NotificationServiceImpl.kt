@@ -1208,6 +1208,7 @@ class NotificationServiceImpl(
         const val NOTIF_CALL_ID = 1001
 
         fun registerNotificationChannels(context: Context, notificationManager: NotificationManagerCompat) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             // Setting up groups
             notificationManager.createNotificationChannelGroup(NotificationChannelGroupCompat.Builder(NOTIF_CALL_GROUP)
                 .setName(context.getString(R.string.notif_group_calls))

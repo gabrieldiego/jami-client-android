@@ -16,6 +16,7 @@
  */
 package cx.ring.service
 
+import androidx.core.app.ServiceCompat
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -60,7 +61,7 @@ class CallNotificationService : Service() {
                 // called even if the call is already gone, otherwise the system kills the process.
                 if (notification == null) {
                     startCallForeground(mNotificationService.serviceNotification as Notification, false)
-                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     stopSelf(startId)
                 } else {
                     startCallForeground(notification, startScreenshare)
@@ -71,7 +72,7 @@ class CallNotificationService : Service() {
                 Log.e(TAG, "Failed to start foreground service", e)
             }
         } else if (ACTION_STOP == intent.action && mNotificationService.tryCancelCallNotification()) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf(startId)
         }
         return START_NOT_STICKY

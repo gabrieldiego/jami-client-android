@@ -362,7 +362,7 @@ abstract class JamiApplication : Application() {
         if (!DRingService.isRunning) {
             try {
                 if (mPreferencesService.settings.enablePermanentService) {
-                    startForegroundService(Intent(this, DRingService::class.java))
+                    ContextCompat.startForegroundService(this, Intent(this, DRingService::class.java))
                 } else {
                     startService(Intent(this, DRingService::class.java))
                 }

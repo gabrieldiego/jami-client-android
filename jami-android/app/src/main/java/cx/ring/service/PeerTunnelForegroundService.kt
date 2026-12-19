@@ -16,6 +16,7 @@
  */
 package cx.ring.service
 
+import androidx.core.app.ServiceCompat
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
@@ -66,7 +67,7 @@ class PeerTunnelForegroundService : Service() {
                 peerServicesService.closeAllTunnels()
                 mainHandler.post {
                     sharedServicesService.disableAllHostedServices()
-                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                     stopSelfResult(startId)
                 }
             }

@@ -16,6 +16,7 @@
  */
 package cx.ring.service
 
+import androidx.core.app.ServiceCompat
 import android.app.Notification
 import android.app.Service
 import android.content.Intent
@@ -120,7 +121,7 @@ class DRingService : Service() {
                     startForeground(NOTIFICATION_ID, mNotificationService.serviceNotification as Notification)
                 }
             } else {
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Can't start or stop foreground service: ${e.message}")
@@ -129,7 +130,7 @@ class DRingService : Service() {
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         try {
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         } catch (e: Exception) {
             Log.e(TAG, "Can't start or stop foreground service: ${e.message}")
         }

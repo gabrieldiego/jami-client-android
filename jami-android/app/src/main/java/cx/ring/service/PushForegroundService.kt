@@ -1,5 +1,6 @@
 package cx.ring.service
 
+import androidx.core.app.ServiceCompat
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -17,7 +18,7 @@ class PushForegroundService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     private val stopRunnable = Runnable {
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 

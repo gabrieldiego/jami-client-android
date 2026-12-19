@@ -16,6 +16,7 @@
  */
 package cx.ring.service
 
+import androidx.core.app.ServiceCompat
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -209,7 +210,7 @@ class LocationSharingService : Service(), LocationListener {
             if (contactLocationShare.isEmpty()) {
                 Log.w(TAG, "stopping sharing $intent")
                 mDisposableBag.clear()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 started = false
             } else {

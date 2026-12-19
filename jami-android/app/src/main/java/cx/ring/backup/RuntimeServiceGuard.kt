@@ -8,6 +8,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import cx.ring.R
 import cx.ring.application.JamiApplication
 
@@ -18,9 +19,11 @@ internal object RuntimeServiceGuard {
     fun rejectStart(service: Service, startId: Int): Int {
         val notificationManager = service.getSystemService(NotificationManager::class.java)
         val channelId = "backup_restore"
-        notificationManager.createNotificationChannel(
-            NotificationChannel(channelId, service.getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW)
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationManager.createNotificationChannel(
+                NotificationChannel(channelId, service.getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW)
+            )
+        }
         val notification = NotificationCompat.Builder(service, channelId)
             .setSmallIcon(R.drawable.ic_ring_logo_white)
             .setContentTitle(service.getString(R.string.app_name))
@@ -36,7 +39,7 @@ internal object RuntimeServiceGuard {
             } else {
                 service.startForeground(notificationId, notification)
             }
-            service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+            ServiceCompat.stopForeground(service, ServiceCompat.STOP_FOREGROUND_REMOVE)
         } catch (exception: RuntimeException) {
             Log.w("RuntimeServiceGuard", "Unable to finish deferred foreground start", exception)
         }
