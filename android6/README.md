@@ -61,6 +61,22 @@ card may mount after startup. The daemon uses the app's private directory
 for account data. Its built-in ringtone fallback still refers to the
 original internal path, so check ringtone playback on the adopted volume.
 
+## QTASUN2 test results
+
+Release 509 (20261218-01) built from the Android client at `a9c030a` on
+December 19, 2026. The signed ARM64 APK was 37 MiB. After the first launch,
+the installed code and private data used about 69.5 MiB together on the
+adopted card. That measurement excludes account history and attachments.
+
+- Android 6.0.1 loaded the native library and launched the account wizard.
+  The daemon started and Android scheduled its 12-hour refresh job.
+- Device checks passed for offline message and reply data, manual downloads,
+  IPv4 interface discovery, silent playback and the service counter.
+- With no account linked, startup logged an empty configuration warning
+  and the SIP event loop logged interrupted system calls. The daemon kept
+  running. Recheck after linking and restarting before relying on calls.
+- Real message delivery, post-reboot startup, camera and calls remain untested.
+
 ## Disabled features and compatibility inventory
 
 | Feature | What changes for this build | Follow-up or restoration check |
