@@ -1,4 +1,5 @@
 <resources>
+    <item name="preview_message" type="id" />
     <string name="inbox_chats">Chats</string>
     <string name="inbox_contacts">Contacts</string>
     <string name="inbox_call_prompt">Choose a contact to call</string>
