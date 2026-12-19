@@ -62,10 +62,12 @@ object BiometricHelper {
                 .setBlockModes(KeyProperties.BLOCK_MODE_CBC)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
                 .setUserAuthenticationRequired(true)
-                .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                    setUserAuthenticationParameters(0, KEY_AUTH)
+                .apply {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                        setUserAuthenticationParameters(0, KEY_AUTH)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                        setInvalidatedByBiometricEnrollment(true)
                 }
-                .setInvalidatedByBiometricEnrollment(true)
                 .build())
         }.generateKey()
 
@@ -185,7 +187,11 @@ object BiometricHelper {
         loadAccountKey(context, accountId)?.let {
             deleteSecretKey(it.keyName)
         }
-        context.deleteSharedPreferences("biometric_${accountId}")
+        val name = "biometric_$accountId"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+            context.deleteSharedPreferences(name)
+        else
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply()
     }
 
     class BiometricEnroll(

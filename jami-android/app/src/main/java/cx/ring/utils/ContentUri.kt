@@ -217,7 +217,7 @@ object ContentUri {
             }
         }
         if (!hasGrantedUri) {
-            normalized.removeFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            normalized.flags = normalized.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv()
         }
         return HomeActivity.shareIntentSanitizer.sanitizeByFiltering(normalized)
     }
