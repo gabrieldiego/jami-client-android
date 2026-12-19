@@ -182,7 +182,10 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         newFeed.setOnClickListener { startNewFeed() }
 
         filterChips = ConversationFilterChips(
-            conversationFilterBar.conversationFilters, ::selectConversationFilter, ::createContactList
+            conversationFilterBar.conversationFilters,
+            // Calls and Contacts share a filter. Ignore the chip echo when switching tabs.
+            { filter -> if (filter != conversationFilter.value) selectConversationFilter(filter) },
+            ::createContactList
         ).apply {
             val selected = checkNotNull(conversationFilter.value)
             render(listOfNotNull((selected as? ConversationFilter.ContactList)?.listName), selected, false)
