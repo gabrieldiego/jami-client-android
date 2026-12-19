@@ -304,6 +304,7 @@ class AgentPreviewFragment : Fragment() {
         body.sent(getString(item.prompt))
         val reply = body.put(context.column().apply {
             panel(R.color.conversation_secondary_background, 16)
+            minimumWidth = context.dp(440)
             pad(16, 12)
         }, WRAP_CONTENT, top = 12)
         when (item) {
@@ -334,8 +335,11 @@ class AgentPreviewFragment : Fragment() {
     }
 
     private fun LinearLayout.approval() {
+        // With only match-parent children and weighted buttons, wrap-content can
+        // collapse to the padding. The parent still caps this width on phones.
         val card = put(context.column().apply {
             panel(R.color.conversation_secondary_background, 16, R.color.inbox_rule)
+            minimumWidth = context.dp(440)
             pad(16, 12)
         }, WRAP_CONTENT, top = 12)
         if (decision != null) {
