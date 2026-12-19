@@ -103,3 +103,18 @@ a multicast interface. DHTnet and pupnp use it to match addresses to
 interfaces. IPv6 interface discovery through this fallback is unavailable.
 Revisit it for IPv6-only networks. Check reconnection and local discovery
 again after changes to the daemon's contrib makefile.
+
+## Offline texting check
+
+With an authorized tablet connected, run `adb devices -l` and pass its
+serial to `./android6/check-text.sh SERIAL`. The script builds libjamiclient,
+packages the test with its Java dependencies and runs it with dalvikvm on
+the tablet. It removes its temporary file afterward. The test uses synthetic
+data only and checks text and emoji preservation, direction, message ID,
+timestamp and reply metadata. It does not check glyph rendering or delivery.
+
+For end-to-end verification after installing the APK, link a test account,
+check delivery and replies in both directions with a consenting contact,
+then repeat after Wi-Fi reconnection and with the screen off. Verify the
+notification opens the correct conversation. Defer camera and call
+permissions until testing those features.
