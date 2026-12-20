@@ -63,7 +63,7 @@ original internal path, so check ringtone playback on the adopted volume.
 
 ## QTASUN2 test results
 
-Release 509 (20261218-01) built from the Android client at `a9c030a` on
+Release 509 (20261218-01) built from the Android client at `28cee5b` on
 December 19, 2026. The signed ARM64 APK was 37 MiB. After the first launch,
 the installed code and private data used about 69.5 MiB together on the
 adopted card. That measurement excludes account history and attachments.
@@ -88,6 +88,17 @@ The **Agents** tab uses the paired host. See the [bridge guide](../bridge/README
 for device linking, authorization, revocation and ongoing tests. Run
 `bridge/tests/tablet.sh SERIAL` after an in-place update. It restarts the
 app and checks both the UI and the connection with a temporary test APK.
+
+### Controller verification on the QTASUN2
+
+The signed release installed over the preview on December 19, 2026.
+Both the private data and the APK stayed on the adopted card. The existing
+Jami account linked to the bridge as a second endpoint. The live check
+loaded 17 message types, opened Agents, chose the default project, sent
+a synthetic prompt, received the expected Codex reply, and returned to
+the inbox. Both the 320 dp and 640 dp measurements passed on this tablet.
+The activity ran behind the keyguard. Physical touch, live approvals,
+legacy-client notifications and newer Android releases remain untested.
 
 ## Disabled features and compatibility inventory
 
