@@ -56,8 +56,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import cx.ring.BuildConfig
 import cx.ring.R
-import cx.ring.agents.AgentPreviewFragment
-import cx.ring.agents.PreviewAgent
+import cx.ring.agents.AgentFragment
 import cx.ring.about.AboutFragment
 import cx.ring.account.AccountEditionFragment
 import cx.ring.account.AccountWizardActivity
@@ -106,7 +105,11 @@ import kotlin.math.max
 class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicked {
     private val welcomeJamiViewModel by lazy { ViewModelProvider(this)[WelcomeJamiViewModel::class.java] }
     private var frameContent: Fragment? = null
-    private var agentPanel: AgentPreviewFragment? = null
+    val agentClient by lazy {
+        cx.ring.agents.AgentClient(this).also { lifecycle.addObserver(it) }
+    }
+
+    private var agentPanel: AgentFragment? = null
     private var fConversation: ConversationFragment? = null
     private var fWelcomeJami: WelcomeJamiFragment? = null
     private var mHomeFragment: HomeFragment? = null
@@ -135,7 +138,7 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
             override fun handleOnBackPressed() {
                 if (supportFragmentManager.backStackEntryCount == 0) {
                     if (agentPanel?.backToOverview() == true) return
-                    clearAgentPreview()
+                    clearAgent()
                     removeFragment(fConversation)
                     fConversation = null
 
@@ -204,7 +207,7 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
                 override fun onPanelClosed(panel: View) {
                     conversationBackPressedCallback.isEnabled = false
                     removeFragment(fConversation)
-                    clearAgentPreview()
+                    clearAgent()
                     removeFragment(fWelcomeJami)
                     fConversation = null
                     fWelcomeJami = null
@@ -258,7 +261,7 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
             .findFragmentByTag(ConversationFragment::class.java.simpleName)
                 as? ConversationFragment?
 
-        agentPanel = supportFragmentManager.findFragmentById(R.id.conversation) as? AgentPreviewFragment
+        agentPanel = supportFragmentManager.findFragmentById(R.id.conversation) as? AgentFragment
         if (fConversation != null || agentPanel != null) {
             Log.w(TAG, "Restore conversation fragment $fConversation")
             conversationBackPressedCallback.isEnabled = true
@@ -677,9 +680,9 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
         }
     }
 
-    fun showAgentPreview(agent: PreviewAgent?) {
+    fun showAgent(agent: String?) {
         if (supportFragmentManager.isStateSaved) return
-        val panel = AgentPreviewFragment.newInstance(agent)
+        val panel = AgentFragment.newInstance(agent)
         agentPanel = panel
         fConversation = null
         fWelcomeJami = null
@@ -691,23 +694,23 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
         mBinding?.panel?.openPane()
     }
 
-    private fun clearAgentPreview() {
+    private fun clearAgent() {
         val panel = agentPanel ?: return
         agentPanel = null
-        mHomeFragment?.highlightPreview(null, false)
+        mHomeFragment?.highlightAgent(null, false)
         removeFragment(panel)
     }
 
-    fun closeAgentPreview() {
+    fun closeAgent() {
         if (agentPanel == null) return
-        clearAgentPreview()
+        clearAgent()
         conversationBackPressedCallback.isEnabled = false
         if (mBinding?.panel?.isSlideable == true) mBinding?.panel?.closePane()
         else showWelcomeFragment()
     }
 
     fun showWelcomeFragment() {
-        clearAgentPreview()
+        clearAgent()
         val welcomeJamiFragment = WelcomeJamiFragment()
         supportFragmentManager.commit {
             setReorderingAllowed(true)
@@ -735,7 +738,7 @@ class HomeActivity : AppCompatActivity(), ContactPickerFragment.OnContactedPicke
         shareIntent: Intent? = null,
         showMap: Boolean = false,
     ) {
-        clearAgentPreview()
+        clearAgent()
         val existing = fConversation
         if (existing != null && existing.isAdded && ConversationPath.fromBundle(existing.arguments) == path) {
             conversationBackPressedCallback.isEnabled = true

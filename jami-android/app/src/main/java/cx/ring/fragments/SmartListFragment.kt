@@ -56,7 +56,7 @@ import androidx.core.net.toUri
 @AndroidEntryPoint
 class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>(),
     SmartListListeners, ConversationActionCallback, SmartListView {
-    val agents = AgentInbox { agent -> (activity as? HomeActivity)?.showAgentPreview(agent) }
+    val agents = AgentInbox { agent -> (activity as? HomeActivity)?.showAgent(agent) }
     var chooseCall = false
     private var mSmartListAdapter: SmartListAdapter? = null
     private var binding: FragSmartlistBinding? = null
@@ -87,6 +87,10 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         FragSmartlistBinding.inflate(inflater, container, false).apply {
             confsList.adapter = ConcatAdapter(agents)
+            (activity as? HomeActivity)?.agentClient?.let { client ->
+                client.inbox = { agents.update(client) }
+                agents.update(client)
+            }
             (confsList.itemAnimator as? DefaultItemAnimator)?.supportsChangeAnimations = false
             binding = this
         }.root
@@ -99,6 +103,7 @@ class SmartListFragment : BaseSupportFragment<SmartListPresenter, SmartListView>
     }
 
     override fun onDestroyView() {
+        (activity as? HomeActivity)?.agentClient?.inbox = null
         binding?.confsList?.adapter = null
         mSmartListAdapter = null
         super.onDestroyView()
