@@ -172,6 +172,20 @@ class AccountService(
     }
 
     private val incomingMessageSubject: Subject<Message> = PublishSubject.create()
+    // A private, non-chat MIME channel. Keep its ciphertext out of chat history and logs.
+    private val agentMime = "application/vnd.jami.codex.v1"
+    val agentPackets: Observable<Triple<String, String, String>> = incomingMessageSubject
+        .filter { it.callId == null && it.messages.size == 1 && it.messages.containsKey(agentMime) }
+        .map { Triple(it.accountId, it.author, it.messages.getValue(agentMime)) }
+
+    fun sendAgentPacket(account: String, peer: String, packet: String): Single<Long> =
+        Single.fromCallable {
+            require(packet.length <= 48000 && getAccount(account)?.isJami == true)
+            JamiService.sendAccountTextMessage(account, peer, StringMap().apply {
+                setUnicode(agentMime, packet)
+            }, 0)
+        }.subscribeOn(scheduler)
+
     private val incomingSwarmMessageSubject: Subject<Interaction> = PublishSubject.create()
     val incomingMessages: Observable<Pair<Account, TextMessage>> = incomingMessageSubject
         .concatMapMaybe { msg -> getAccountSingle(msg.accountId)
@@ -1320,7 +1334,7 @@ class AccountService(
     }
 
     fun incomingAccountMessage(accountId: String, messageId: String?, callId: String?, from: String, messages: Map<String, String>) {
-        Log.d(TAG, "incomingAccountMessage ---> accountId: $accountId , messageId: $messageId, from: $from, messages.size: ${messages.size} messages: $messages")
+        Log.d(TAG, "incomingAccountMessage ---> accountId: $accountId , messageId: $messageId, from: $from, messages.size: ${messages.size}")
         incomingMessageSubject.onNext(Message(accountId, messageId, callId, from, messages))
     }
 
