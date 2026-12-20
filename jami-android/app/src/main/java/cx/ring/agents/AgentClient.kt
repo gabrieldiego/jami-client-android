@@ -98,19 +98,20 @@ class AgentClient(private val host: HomeActivity) : DefaultLifecycleObserver {
     }
 
     init {
-        if (pair != null) {
+        val channel = pair
+        if (channel != null) {
             subscriptions.add(accounts.agentPackets
                 .filter { (account, from, _) ->
-                    account == pair.account && from.substringAfter(':').lowercase() == pair.peer
+                    account == channel.account && from.substringAfter(':').lowercase() == channel.peer
                 }.observeOn(DeviceUtils.uiScheduler)
                 .subscribe({ (_, _, packet) ->
-                    val reply = runCatching { pair.open(packet) }.getOrNull() ?: return@subscribe
+                    val reply = runCatching { channel.open(packet) }.getOrNull() ?: return@subscribe
                     if ((System.currentTimeMillis() / 1000 - reply.optLong("ts")).absoluteValue <= 300)
                         pending.remove(reply.optString("id"))?.invoke(reply)
                 }, { status = "Disconnected" }))
             subscriptions.add(accounts.currentAccountSubject.observeOn(DeviceUtils.uiScheduler)
                 .subscribe({ account ->
-                    if (pair.account != account.accountId) {
+                    if (channel.account != account.accountId) {
                         pending.clear()
                         updating = false
                         recent = emptyList()
@@ -164,13 +165,14 @@ class AgentClient(private val host: HomeActivity) : DefaultLifecycleObserver {
 
     fun request(op: String, fields: JSONObject = JSONObject(), done: (JSONObject) -> Unit) {
         fun error(reason: String) = JSONObject().put("error", reason)
-        if (pair == null || accounts.currentAccount?.accountId != pair.account) {
+        val channel = pair
+        if (channel == null || accounts.currentAccount?.accountId != channel.account) {
             done(error("Select the paired Jami account on this tablet."))
             return
         }
         val id = UUID.randomUUID().toString()
         fields.put("id", id).put("op", op).put("ts", System.currentTimeMillis() / 1000)
-        val packet = runCatching { pair.seal(fields) }.getOrNull()
+        val packet = runCatching { channel.seal(fields) }.getOrNull()
         if (packet == null || packet.length > 48000 || pending.size >= 12) {
             done(error("Unable to send. Check the pairing or shorten the message."))
             return
@@ -178,7 +180,7 @@ class AgentClient(private val host: HomeActivity) : DefaultLifecycleObserver {
         pending[id] = done
         fun send() {
             if (!pending.containsKey(id)) return
-            subscriptions.add(accounts.sendAgentPacket(pair.account, pair.peer, packet)
+            subscriptions.add(accounts.sendAgentPacket(channel.account, channel.peer, packet)
                 .observeOn(DeviceUtils.uiScheduler)
                 .subscribe({}, { pending.remove(id)?.invoke(error("Jami is unavailable.")) }))
         }
