@@ -77,27 +77,23 @@ adopted card. That measurement excludes account history and attachments.
   running. Recheck after linking and restarting before relying on calls.
 - Real message delivery, post-reboot startup, camera and calls remain untested.
 
-## Tablet interface
+## Tablet controller
 
-`tablet-interface` starts at the upstream Android client and contains the
-UI changes. Start there for newer Android versions. For the QTASUN2,
-`android-6-interface` combines it with `android-6`. Keep UI commits on
-`tablet-interface` so each branch can be rebased independently.
+The original design lives on `tablet-interface`. The portable
+`agent-controller` branch adds the live client and Linux bridge on top of
+it. Use `android-6-agents` for the QTASUN2. It combines those changes with
+the Android 6 backport. Keep new portable commits on `agent-controller`.
 
-Tap **Agents** for the overview or **Atlas** in Chats to try a sample
-request. Tap the **Agents** heading in Chats to collapse the samples.
-
-On the QTASUN2, an in-place update preserved the adopted storage path.
-With the screen locked, instrumentation loaded all 17 message layouts,
-opened the three sample agents and exercised both approval buttons and
-Back. It measured the request at 320 and 640 dp. Physical taps, live
-delivery and newer Android versions still need separate checks.
+The **Agents** tab uses the paired host. See the [bridge guide](../bridge/README.md)
+for device linking, authorization, revocation and ongoing tests. Run
+`bridge/tests/tablet.sh SERIAL` after an in-place update. It restarts the
+app and checks both the UI and the connection with a temporary test APK.
 
 ## Disabled features and compatibility inventory
 
 | Feature | What changes for this build | Follow-up or restoration check |
 |---|---|---|
-| Agent preview | Atlas, Forge and Scout use bundled avatars and local sample tasks. Drafts and approval decisions stay in the preview. | A live bridge, custom avatar sync and remote actions are deferred. The preview sends no Jami messages. |
+| Agent controls | Text prompts, session history, interruption and scoped one-time reviews use a linked Jami device. Session icons are bundled. | Custom icon sync, background notifications, media and additional permission prompts remain deferred. Use the host for requests without full review details. |
 | Interface languages | Only English UI resources are included by default. Text and emoji content remain multilingual. | Override `android6Locales` when building for another locale. |
 | Attachment downloads | On API 23, new accounts default to manual downloads, including files with an unknown size. | Confirm a tap still downloads a file and that no file transfers start before the tap. The per-account size slider remains available. |
 | Push providers | The helper selects upstream noPush. No Firebase, Huawei or UnifiedPush delivery. | Check locked-screen delivery and battery use with Jami's background service. Test a provider build before enabling it. |
