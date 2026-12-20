@@ -40,7 +40,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.widget.addTextChangedListener
 import cx.ring.agents.InboxTab
-import cx.ring.agents.PreviewAgent
 import androidx.transition.AutoTransition
 import androidx.transition.ChangeBounds
 import androidx.transition.Fade
@@ -117,7 +116,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
             // Home stays started behind the conversation pane and settings.
             if (!isVisible || parentFragmentManager.backStackEntryCount > 0 ||
                 parentFragmentManager.findFragmentByTag(ConversationFragment.TAG) != null ||
-                parentFragmentManager.findFragmentById(R.id.conversation) is cx.ring.agents.AgentPreviewFragment) {
+                parentFragmentManager.findFragmentById(R.id.conversation) is cx.ring.agents.AgentFragment) {
                 isEnabled = false
                 try {
                     requireActivity().onBackPressedDispatcher.onBackPressed()
@@ -349,10 +348,10 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
     fun navigate(tab: InboxTab) {
         val host = activity as? HomeActivity ?: return
         when (tab) {
-            InboxTab.AGENTS -> host.showAgentPreview(null)
+            InboxTab.AGENTS -> host.showAgent(null)
             InboxTab.SETTINGS -> host.goToAdvancedSettings()
             else -> {
-                host.closeAgentPreview()
+                host.closeAgent()
                 val filter = if (tab == InboxTab.CHATS) ConversationFilter.All else ConversationFilter.Contacts
                 selectConversationFilter(filter, tab == InboxTab.CALLS)
                 mBinding?.appBar?.setExpanded(true)
@@ -360,7 +359,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         }
     }
 
-    fun highlightPreview(agent: PreviewAgent?, overview: Boolean) {
+    fun highlightAgent(agent: String?, overview: Boolean) {
         mSmartListFragment?.agents?.selected = agent
         mBinding?.inboxNav?.select(when {
             overview -> InboxTab.AGENTS
@@ -383,7 +382,7 @@ class HomeFragment : BaseSupportFragment<HomePresenter, HomeView>(), HomeView {
         }
         filterBackPressedCallback.isEnabled = filter != ConversationFilter.All
         conversationFilter.onNext(filter)
-        highlightPreview(null, false)
+        highlightAgent(null, false)
         filterChips?.select(filter)
         mSmartListFragment?.setConversationFilter(filter)
         mSmartListFragment?.scrollToTop()
